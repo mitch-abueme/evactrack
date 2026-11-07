@@ -25,6 +25,12 @@ To develop a tracker that shows live occupancy per center and records relief goo
 **Main CRUD resources (minimum):** Evacuation centers, Families, Relief distributions  
 **Key feature beyond CRUD:** Occupancy against capacity across all centers, refreshing every few seconds, and one relief release per family per distribution
 
+## Who can do what
+
+Camp managers check families in and out of their own center and record relief releases. MDRRMO staff manage centers
+and view every report. The public sees only center occupancy. A family cannot be checked in to a full center, and
+receives relief only once per distribution.
+
 ---
 
 ## Requirements for every IT304 system
