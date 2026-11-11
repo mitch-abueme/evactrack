@@ -5,7 +5,6 @@
 -- Section: BSIT-3D
 -- ============================================
 
--- Remove the old example Notes table.
 DROP TABLE IF EXISTS notes;
 
 -- ============================================
