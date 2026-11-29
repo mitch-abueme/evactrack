@@ -10,9 +10,9 @@ During typhoons, the disaster office has difficulty monitoring the number of fam
 
 | Role | What they can do |
 |---|---|
-| Camp Manager | Check families in and out of their assigned evacuation center and record relief goods released to families. |
-| MDRRMO Staff | Add, view, update, and delete evacuation centers, and access occupancy information and distribution reports for all centers. |
-| Public | View the current occupancy and available capacity of evacuation centers. |
+| Camp Manager (`manager`) | Check families in and out of their assigned evacuation center and record relief goods distributed to families staying there. |
+| MDRRMO Staff (`admin`) | Add, view, update, and delete evacuation centers, and view occupancy information and relief distribution records for all centers. |
+| Public | View the current occupancy and available capacity of evacuation centers without logging in. |
 
 ### Resources (my database tables)
 
@@ -24,13 +24,16 @@ During typhoons, the disaster office has difficulty monitoring the number of fam
 
 ### Key feature
 
-EvacTrack monitors the occupancy of all evacuation centers and compares the number of evacuees against each center's maximum capacity. It also prevents a family from checking in when a center is already full and ensures that each family receives relief goods only once per distribution. These rules must be checked in PHP to prevent users from bypassing them by changing or manipulating requests from the React frontend.
+EvacTrack monitors the occupancy of all evacuation centers and compares the number of evacuees against each center's maximum capacity. It prevents families from checking in when a center does not have enough available capacity. It also prevents the same family from receiving the same type of relief distribution more than once on the same date.
+
+These rules are checked in PHP on the server side to prevent users from bypassing them by changing or manipulating requests from the React frontend.
 
 ### Rules (who can do what)
 
-- Camp managers can only check families in and out of their assigned evacuation center and record relief distributions.
-- MDRRMO staff can manage evacuation centers and view reports from all centers.
-- The public can only view evacuation center occupancy and cannot modify any records.
-- A family cannot be checked in if the evacuation center has reached its maximum capacity.
-- A family can only receive relief goods once per distribution.
+- Camp Managers can only check families in and out of their assigned evacuation center.
+- Camp Managers can only record relief distributions for families belonging to their assigned center.
+- MDRRMO Staff can add, view, update, and delete evacuation centers and access information from all centers.
+- The public can only view evacuation center occupancy and available capacity. They cannot modify any records.
+- A family cannot be checked in if the evacuation center is closed or does not have enough available capacity.
+- A family can only receive the same type of relief distribution once per date.
 - Users can only access features allowed by their assigned roles, and PHP must verify their permissions on the server.
