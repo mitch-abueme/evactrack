@@ -147,7 +147,6 @@ export default function App() {
     previousUser.current = user
   }, [user, loading])
 
-
 // Load public evacuation center information
 useEffect(() => {
   if (loading || user || showStaffLogin) return
@@ -493,7 +492,6 @@ async function handleLogout() {
     return <main className="login-page">Loading EvacTrack...</main>
   }
 
-
   // Public Portal
   if (!user && !showStaffLogin) {
     return (
@@ -795,13 +793,14 @@ async function handleLogout() {
                   required
                 />
 
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? 'Hide Password' : 'Show Password'}
-                </button>
+                <label className="show-password-option">
+                  <input
+                    type="checkbox"
+                    checked={showPassword}
+                    onChange={(e) => setShowPassword(e.target.checked)}
+                  />
+                  Show password
+                </label>
 
                 {error && <p className="error">{error}</p>}
 
@@ -1249,13 +1248,14 @@ async function handleLogout() {
                     <input value={managerForm.username} onChange={(e) => setManagerForm({ ...managerForm, username: e.target.value })} maxLength="50" required />
                     <label>{managerForm.id ? 'New Password (optional)' : 'Temporary Password'}</label>
                     <input type={showManagerPassword ? 'text' : 'password'} value={managerForm.password} onChange={(e) => setManagerForm({ ...managerForm, password: e.target.value })} minLength="8" placeholder={managerForm.id ? 'Leave blank to keep current password' : 'At least 8 characters'} required={!managerForm.id} />
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      onClick={() => setShowManagerPassword(!showManagerPassword)}
-                    >
-                      {showManagerPassword ? 'Hide Password' : 'Show Password'}
-                    </button>
+                    <label className="show-password-option">
+                      <input
+                        type="checkbox"
+                        checked={showManagerPassword}
+                        onChange={(e) => setShowManagerPassword(e.target.checked)}
+                      />
+                      Show password
+                    </label>
                     <label>Assigned Evacuation Center</label>
                     <select value={managerForm.center_id} onChange={(e) => setManagerForm({ ...managerForm, center_id: e.target.value })} required>
                       <option value="">Select one center</option>
