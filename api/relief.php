@@ -91,66 +91,95 @@ switch ($method) {
         // Managers can only distribute at their assigned center.
         require_center_access($center_id);
 
-        // Check whether the family exists and belongs to this center.
-        $stmt = db()->prepare(
-            'SELECT id, center_id
-             FROM families
-             WHERE id = ?'
-        );
-        $stmt->execute([$family_id]);
-        $family = $stmt->fetch();
+        try {
+            $pdo = db();
+            $pdo->beginTransaction();
 
-        if (!$family) {
-            json_out(['error' => 'Family not found'], 404);
-        }
+            // Lock the family record during distribution.
+            $stmt = $pdo->prepare(
+                'SELECT id, family_name, center_id
+                 FROM families
+                 WHERE id = ?
+                 FOR UPDATE'
+            );
+            $stmt->execute([$family_id]);
+            $family = $stmt->fetch();
 
-        if ((int)$family['center_id'] !== $center_id) {
+            if (!$family) {
+                $pdo->rollBack();
+                json_out(['error' => 'Family not found'], 404);
+            }
+
+            if ((int)$family['center_id'] !== $center_id) {
+                $pdo->rollBack();
+                json_out([
+                    'error' => 'Family does not belong to this center'
+                ], 403);
+            }
+
+            // Prevent duplicate distributions.
+            $stmt = $pdo->prepare(
+                'SELECT id
+                 FROM relief_distributions
+                 WHERE family_id = ?
+                 AND distribution_type = ?
+                 AND distribution_date = ?'
+            );
+            $stmt->execute([
+                $family_id,
+                $distribution_type,
+                $distribution_date
+            ]);
+
+            if ($stmt->fetch()) {
+                $pdo->rollBack();
+                json_out([
+                    'error' => 'Family already received this distribution today'
+                ], 409);
+            }
+
+            // Save the distribution.
+            $stmt = $pdo->prepare(
+                'INSERT INTO relief_distributions
+                 (family_id, center_id, distribution_type,
+                  quantity, distribution_date)
+                 VALUES (?, ?, ?, ?, ?)'
+            );
+
+            $stmt->execute([
+                $family_id,
+                $center_id,
+                $distribution_type,
+                $quantity,
+                $distribution_date
+            ]);
+
+            $distribution_id = (int)$pdo->lastInsertId();
+
+            // Record the activity.
+            log_activity(
+                'relief_distributed',
+                "Distributed {$quantity} unit(s) of {$distribution_type} to family: {$family['family_name']}",
+                $center_id,
+                $family_id,
+                $family['family_name']
+            );
+
+            $pdo->commit();
+
             json_out([
-                'error' => 'Family does not belong to this center'
-            ], 403);
+                'success' => true,
+                'message' => 'Relief distribution recorded successfully',
+                'id' => $distribution_id
+            ], 201);
+
+        } catch (Throwable $e) {
+            if (isset($pdo) && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            throw $e;
         }
-
-        // Prevent duplicate distributions.
-        $stmt = db()->prepare(
-            'SELECT id
-             FROM relief_distributions
-             WHERE family_id = ?
-             AND distribution_type = ?
-             AND distribution_date = ?'
-        );
-        $stmt->execute([
-            $family_id,
-            $distribution_type,
-            $distribution_date
-        ]);
-
-        if ($stmt->fetch()) {
-            json_out([
-                'error' => 'Family already received this distribution today'
-            ], 409);
-        }
-
-        // Save the distribution.
-        $stmt = db()->prepare(
-            'INSERT INTO relief_distributions
-             (family_id, center_id, distribution_type,
-              quantity, distribution_date)
-             VALUES (?, ?, ?, ?, ?)'
-        );
-
-        $stmt->execute([
-            $family_id,
-            $center_id,
-            $distribution_type,
-            $quantity,
-            $distribution_date
-        ]);
-
-        json_out([
-            'success' => true,
-            'message' => 'Relief distribution recorded successfully',
-            'id' => (int)db()->lastInsertId()
-        ], 201);
         break;
 
     default:

@@ -59,7 +59,7 @@ switch ($method) {
         json_out(['success' => true, 'families' => $stmt->fetchAll()]);
         break;
 
-    // POST: Check in a family
+    // POST: Register and check in a family
     case 'POST':
         $user = require_role(['manager']);
         $data = json_in();
@@ -121,7 +121,7 @@ switch ($method) {
                 $member_count
             );
 
-            // Save family check-in.
+            // Save family registration and check-in.
             $stmt = $pdo->prepare(
                 "INSERT INTO families
                  (family_name, head_of_family, member_count,
@@ -142,6 +142,23 @@ switch ($method) {
             ]);
 
             $family_id = (int)$pdo->lastInsertId();
+
+            // Record both registration and check-in.
+            log_activity(
+                'family_registered',
+                "Registered family: {$family_name}",
+                $center_id,
+                $family_id,
+                $family_name
+            );
+
+            log_activity(
+                'family_checked_in',
+                "Checked in family: {$family_name} ({$member_count} members)",
+                $center_id,
+                $family_id,
+                $family_name
+            );
 
             $pdo->commit();
 
@@ -167,37 +184,64 @@ switch ($method) {
 
         $id = valid_id($data['id'] ?? null);
 
-        $stmt = db()->prepare(
-            'SELECT id, center_id, status
-             FROM families
-             WHERE id = ?'
-        );
-        $stmt->execute([$id]);
-        $family = $stmt->fetch();
+        try {
+            $pdo = db();
+            $pdo->beginTransaction();
 
-        if (!$family) {
-            json_out(['error' => 'Family not found'], 404);
+            // Lock the family record during checkout.
+            $stmt = $pdo->prepare(
+                'SELECT id, family_name, center_id, status
+                 FROM families
+                 WHERE id = ?
+                 FOR UPDATE'
+            );
+            $stmt->execute([$id]);
+            $family = $stmt->fetch();
+
+            if (!$family) {
+                $pdo->rollBack();
+                json_out(['error' => 'Family not found'], 404);
+            }
+
+            require_center_access((int)$family['center_id']);
+
+            if ($family['status'] !== 'checked_in') {
+                $pdo->rollBack();
+                json_out(['error' => 'Family is already checked out'], 409);
+            }
+
+            $stmt = $pdo->prepare(
+                "UPDATE families
+                 SET status = 'checked_out',
+                     check_out_date = NOW()
+                 WHERE id = ?
+                 AND status = 'checked_in'"
+            );
+            $stmt->execute([$id]);
+
+            // Record the checkout activity.
+            log_activity(
+                'family_checked_out',
+                "Checked out family: {$family['family_name']}",
+                (int)$family['center_id'],
+                (int)$family['id'],
+                $family['family_name']
+            );
+
+            $pdo->commit();
+
+            json_out([
+                'success' => true,
+                'message' => 'Family checked out successfully'
+            ]);
+
+        } catch (Throwable $e) {
+            if (isset($pdo) && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            throw $e;
         }
-
-        require_center_access((int)$family['center_id']);
-
-        if ($family['status'] !== 'checked_in') {
-            json_out(['error' => 'Family is already checked out'], 409);
-        }
-
-        $stmt = db()->prepare(
-            "UPDATE families
-             SET status = 'checked_out',
-                 check_out_date = NOW()
-             WHERE id = ?
-             AND status = 'checked_in'"
-        );
-        $stmt->execute([$id]);
-
-        json_out([
-            'success' => true,
-            'message' => 'Family checked out successfully'
-        ]);
         break;
 
     default:

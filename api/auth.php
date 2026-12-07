@@ -32,7 +32,7 @@ switch ($method) {
         }
 
         $stmt = db()->prepare(
-            'SELECT id, username, password_hash, role, center_id
+            'SELECT id, full_name, username, password_hash, role, center_id
              FROM users
              WHERE username = ?
              LIMIT 1'

@@ -62,6 +62,10 @@ VALUES
 ('Multipurpose Hall', 'Sta. Lumina', 25, 'open'),
 ('Church Evacuation Center', 'Sta. Lumina', 20, 'closed');
 
+-- Demo accounts:
+-- Admin: username = admin, password = admin123
+-- Camp Manager: username = manager, password = manager123
+-- Passwords are stored as bcrypt hashes.
 INSERT INTO users
 (username, password_hash, role, center_id)
 VALUES
