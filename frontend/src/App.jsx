@@ -289,24 +289,34 @@ useEffect(() => {
     }
   }
 
-  // Handle logout
-  async function handleLogout() {
-    try {
-      await api.del('auth.php')
-      setUser(null)
-      setShowStaffLogin(false)
-      setCenters([])
-      setFamilies([])
-      setDistributions([])
-      setUsername('')
-      setPassword('')
-      setError('')
-      setDashboardError('')
-      setActiveSection('dashboard')
-    } catch (e) {
-      setError(e.message)
-    }
+
+// Handle logout
+async function handleLogout() {
+  try {
+    await api.del('auth.php')
+    setUser(null)
+    setShowStaffLogin(false)
+    setCenters([])
+    setFamilies([])
+    setDistributions([])
+    setUsername('')
+    setPassword('')
+    setError('')
+    setDashboardError('')
+    setActiveSection('dashboard')
+
+    // Clear the previous section link and return to the top
+    window.history.replaceState(
+      null,
+      '',
+      window.location.pathname + window.location.search
+    )
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  } catch (e) {
+    setError(e.message)
   }
+}
+
 
   // Add an evacuation center
   async function handleAddCenter(e) {
