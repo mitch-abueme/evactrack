@@ -18,6 +18,7 @@ CREATE TABLE evacuation_centers (
 
 CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(150) NOT NULL,
     username VARCHAR(50) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('admin','manager') NOT NULL,
@@ -67,10 +68,10 @@ VALUES
 -- Camp Manager: username = manager, password = manager123
 -- Passwords are stored as bcrypt hashes.
 INSERT INTO users
-(username, password_hash, role, center_id)
+(full_name, username, password_hash, role, center_id)
 VALUES
-('admin', '$2y$12$p.HdtUfNNAhPKTTSm5qDP.Ess4nqdKm1MQ365f62KNXBxWRPQ.1XG', 'admin', NULL),
-('manager', '$2y$12$7iTRPGw.2N4PMWULNyPmSejWebnH578xhwfEUFOYRkKrTp1BM2Un2', 'manager', 1);
+('Michelle M. Abueme', 'admin', '$2y$12$p.HdtUfNNAhPKTTSm5qDP.Ess4nqdKm1MQ365f62KNXBxWRPQ.1XG', 'admin', NULL),
+('Camp Manager', 'manager', '$2y$12$7iTRPGw.2N4PMWULNyPmSejWebnH578xhwfEUFOYRkKrTp1BM2Un2', 'manager', 1);
 
 INSERT INTO families
 (family_name, head_of_family, member_count, contact_number, center_id, status)
