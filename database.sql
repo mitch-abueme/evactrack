@@ -1,6 +1,7 @@
 
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS activity_logs;
 DROP TABLE IF EXISTS relief_distributions;
 DROP TABLE IF EXISTS families;
 DROP TABLE IF EXISTS users;
@@ -50,6 +51,26 @@ CREATE TABLE relief_distributions (
     FOREIGN KEY (center_id) REFERENCES evacuation_centers(id),
     UNIQUE KEY unique_distribution (family_id, distribution_type, distribution_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+-- Activity History
+CREATE TABLE activity_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT DEFAULT NULL,
+    username VARCHAR(50) NOT NULL,
+    user_role VARCHAR(20) NOT NULL,
+    action VARCHAR(50) NOT NULL,
+    description TEXT NOT NULL,
+    center_id INT NOT NULL,
+    center_name VARCHAR(150) NOT NULL,
+    family_id INT DEFAULT NULL,
+    family_name VARCHAR(150) DEFAULT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_activity_center (center_id),
+    INDEX idx_activity_user (user_id),
+    INDEX idx_activity_action (action),
+    INDEX idx_activity_date (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO evacuation_centers
 (center_name, location, capacity, status)
