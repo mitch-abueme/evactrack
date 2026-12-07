@@ -1,4 +1,4 @@
-# EvacTrack - Evacuation Center Tracker
+# EvacTrack - Typhoon Evacuation and Relief Management System
 
 **Developer:** Michelle M. Abueme (BSIT-3D)
 
