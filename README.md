@@ -1,20 +1,22 @@
-# My system: EvacTrack - Evacuation Center Tracker
+# EvacTrack - Evacuation Center Tracker
 
 **Developer:** Michelle M. Abueme (BSIT-3D)
 
-### The problem in my own words
+## 1. The Problem
 
-During typhoons, the disaster office has difficulty monitoring the number of families staying in different evacuation centers because headcounts are collected manually through phone calls. Relief goods are also recorded on paper, which can result in some families receiving supplies more than once while others are missed. EvacTrack will help monitor the occupancy of each evacuation center and keep track of the relief goods distributed to every family.
+During typhoons, the disaster office has difficulty monitoring the number of families staying in different evacuation centers because headcounts are collected manually through phone calls. Relief goods are also recorded on paper, which can result in some families receiving supplies more than once while others are missed.
 
-### Roles
+EvacTrack helps monitor the occupancy of evacuation centers and keeps track of the families staying in each center and the relief goods distributed to them.
 
-| Role | What they can do |
+## 2. User Roles
+
+| Role | Description |
 |---|---|
-| Camp Manager (`manager`) | Check families in and out of their assigned evacuation center and record relief goods distributed to families staying there. |
-| MDRRMO Staff (`admin`) | Add, view, update, and delete evacuation centers, and view occupancy information and relief distribution records for all centers. |
-| Public | View the current occupancy and available capacity of evacuation centers without logging in. |
+| Camp Manager (`manager`) | Manages family check-ins and check-outs and records relief distributions for the assigned evacuation center. |
+| MDRRMO Staff (`admin`) | Manages evacuation centers and views records and reports across all centers. |
+| Public | Views evacuation center occupancy and available capacity without logging in. |
 
-### Resources (my database tables)
+## 3. Main Resources
 
 | Resource | Fields |
 |---|---|
@@ -22,18 +24,60 @@ During typhoons, the disaster office has difficulty monitoring the number of fam
 | Families | id, family_name, head_of_family, member_count, contact_number, center_id, check_in_date, check_out_date, status |
 | Relief Distributions | id, family_id, center_id, distribution_type, quantity, distribution_date |
 
-### Key feature
+### Supporting Tables
 
-EvacTrack monitors the occupancy of all evacuation centers and compares the number of evacuees against each center's maximum capacity. It prevents families from checking in when a center does not have enough available capacity. It also prevents the same family from receiving the same type of relief distribution more than once on the same date.
+| Table | Purpose |
+|---|---|
+| Users | Stores staff accounts, login credentials, roles, and assigned evacuation centers. |
+| Activity Logs | Records important system activities for monitoring and accountability. |
 
-These rules are checked in PHP on the server side to prevent users from bypassing them by changing or manipulating requests from the React frontend.
+## 4. Key Features
 
-### Rules (who can do what)
+- Public dashboard showing evacuation center occupancy and available capacity.
+- Staff login with role-based access.
+- Evacuation center management for MDRRMO Staff.
+- Family registration and check-in/check-out for Camp Managers.
+- Relief distribution recording.
+- Activity history for monitoring important operations.
+- Server-side validation and access control through PHP.
 
-- Camp Managers can only check families in and out of their assigned evacuation center.
-- Camp Managers can only record relief distributions for families belonging to their assigned center.
-- MDRRMO Staff can add, view, update, and delete evacuation centers and access information from all centers.
-- The public can only view evacuation center occupancy and available capacity. They cannot modify any records.
-- A family cannot be checked in if the evacuation center is closed or does not have enough available capacity.
-- A family can only receive the same type of relief distribution once per date.
-- Users can only access features allowed by their assigned roles, and PHP must verify their permissions on the server.
+## 5. System Rules
+
+1. Camp Managers can only manage families assigned to their evacuation center.
+2. Camp Managers can only record relief distributions for families belonging to their assigned center.
+3. MDRRMO Staff can add, view, update, and delete evacuation centers.
+4. The public can only view evacuation center information and cannot modify records.
+5. A family cannot be checked in if the evacuation center is closed.
+6. A family cannot be checked in if the center does not have enough available capacity.
+7. The system calculates occupancy based on the total number of members in families currently checked in.
+8. A family cannot receive the same type of relief distribution more than once on the same date.
+9. Users can only access functions allowed by their assigned roles.
+10. PHP verifies permissions and business rules on the server side instead of relying only on frontend restrictions.
+11. An evacuation center cannot be deleted while dependent records still exist.
+
+## 6. Technology Stack
+
+- **Frontend:** React and Vite
+- **Backend:** PHP
+- **Database:** MySQL
+- **Local Development:** XAMPP
+- **API Testing:** Postman
+- **Version Control:** Git and GitHub
+
+## 7. API Endpoints
+
+| Endpoint | Purpose |
+|---|---|
+| `auth.php` | Staff login, session checking, and logout |
+| `centers.php` | Evacuation center operations |
+| `families.php` | Family records and check-in/check-out |
+| `relief.php` | Relief distribution records |
+| `users.php` | Staff account management |
+| `activity.php` | Activity log records |
+| `health.php` | API health check |
+
+## 8. Security and Validation
+
+EvacTrack uses PHP sessions for staff authentication, password hashing for account credentials, prepared statements for database queries, and role-based authorization.
+
+Important business rules, including center capacity, assigned-center access, and duplicate relief distribution prevention, are validated on the backend to prevent unauthorized or invalid requests.

@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from './api.js'
 
 const isStaging = window.location.hostname.includes('-dev.')
@@ -28,6 +28,7 @@ function today() {
 
 export default function App() {
   const [user, setUser] = useState(null)
+  const previousUser = useRef(null)
   const [showStaffLogin, setShowStaffLogin] = useState(false)
   const [publicCenters, setPublicCenters] = useState([])
   const [publicLoading, setPublicLoading] = useState(true)
@@ -35,6 +36,7 @@ export default function App() {
   const [activeSection, setActiveSection] = useState('dashboard')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [loggingIn, setLoggingIn] = useState(false)
@@ -71,6 +73,7 @@ export default function App() {
   const [actionMessage, setActionMessage] = useState('')
   const [managers, setManagers] = useState([])
   const [managerForm, setManagerForm] = useState({ id: null, full_name: '', username: '', password: '', center_id: '' })
+  const [showManagerPassword, setShowManagerPassword] = useState(false)
   const [showManagerForm, setShowManagerForm] = useState(false)
   const [managerError, setManagerError] = useState('')
   const [managerMessage, setManagerMessage] = useState('')
@@ -129,6 +132,21 @@ export default function App() {
 
     checkSession()
   }, [])
+
+  useEffect(() => {
+    if (previousUser.current && !user && !loading) {
+      window.history.replaceState(
+        null,
+        '',
+        window.location.pathname + window.location.search
+      )
+
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    }
+
+    previousUser.current = user
+  }, [user, loading])
+
 
 // Load public evacuation center information
 useEffect(() => {
@@ -311,7 +329,7 @@ async function handleLogout() {
       '',
       window.location.pathname + window.location.search
     )
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+
   } catch (e) {
     setError(e.message)
   }
@@ -475,7 +493,7 @@ async function handleLogout() {
     return <main className="login-page">Loading EvacTrack...</main>
   }
 
-  
+
   // Public Portal
   if (!user && !showStaffLogin) {
     return (
@@ -769,13 +787,21 @@ async function handleLogout() {
                 <label htmlFor="password">Password</label>
                 <input
                   id="password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
                   autoComplete="current-password"
                   required
                 />
+
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? 'Hide Password' : 'Show Password'}
+                </button>
 
                 {error && <p className="error">{error}</p>}
 
@@ -948,7 +974,7 @@ async function handleLogout() {
               Welcome, {user.full_name || user.username}!
               {' '}| {isAdmin ? 'Administrator' : 'Camp Manager'}
             </p>
-          </div>  
+          </div>
         </header>
 
         {dashboardLoading && <p>Loading dashboard data...</p>}
@@ -1222,7 +1248,14 @@ async function handleLogout() {
                     <label>Username</label>
                     <input value={managerForm.username} onChange={(e) => setManagerForm({ ...managerForm, username: e.target.value })} maxLength="50" required />
                     <label>{managerForm.id ? 'New Password (optional)' : 'Temporary Password'}</label>
-                    <input type="password" value={managerForm.password} onChange={(e) => setManagerForm({ ...managerForm, password: e.target.value })} minLength="8" placeholder={managerForm.id ? 'Leave blank to keep current password' : 'At least 8 characters'} required={!managerForm.id} />
+                    <input type={showManagerPassword ? 'text' : 'password'} value={managerForm.password} onChange={(e) => setManagerForm({ ...managerForm, password: e.target.value })} minLength="8" placeholder={managerForm.id ? 'Leave blank to keep current password' : 'At least 8 characters'} required={!managerForm.id} />
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => setShowManagerPassword(!showManagerPassword)}
+                    >
+                      {showManagerPassword ? 'Hide Password' : 'Show Password'}
+                    </button>
                     <label>Assigned Evacuation Center</label>
                     <select value={managerForm.center_id} onChange={(e) => setManagerForm({ ...managerForm, center_id: e.target.value })} required>
                       <option value="">Select one center</option>

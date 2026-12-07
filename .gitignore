@@ -15,3 +15,6 @@ Thumbs.db
 
 # IMPORTANT: frontend/dist is NOT ignored on purpose.
 # The server publishes your BUILT app, so run "npm run build" and commit frontend/dist.
+
+# local backup files
+*.bak
